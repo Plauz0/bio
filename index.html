@@ -1379,23 +1379,36 @@
                 category: 'automation',
                 accent: 'magenta',
                 icon: 'fa-solid fa-desktop',
-                status: 'WIN32 // 0% CPU',
-                statusColor: 'cyan',
+                status: 'OPEN // GITHUB',
+                statusColor: 'green',
                 title: 'DesktopIconToggle',
-                subtitle: 'Лёгкая C#-утилита для мгновенного скрытия иконок рабочего стола',
-                shortDesc: 'Нативная утилита для Windows в трее: скрывает и возвращает значки рабочего стола с плавным ripple-эффектом и нулевой нагрузкой в простое.',
-                fullDesc: 'Написана на чистом C# с прямыми вызовами Win32 API без тяжёлых фреймворков. Останавливает все внутренние таймеры в режиме ожидания (0% CPU в простое), поддерживает автозапуск и работает в одном экземпляре через системный мьютекс.',
+                subtitle: 'Лёгкая C#-утилита для скрытия иконок рабочего стола (0% CPU)',
+                shortDesc: 'Нативная утилита для Windows (~40 КБ) в трее: скрывает значки рабочего стола с Apple-анимациями клика, автоскрытием и нулевой нагрузкой в простое.',
+                fullDesc: 'Написана на чистом C# с прямыми вызовами Win32 API без сторонних зависимостей (~40 КБ). Останавливает все таймеры в простое (0% CPU), поддерживает три стиля анимации клика (Apple Liquid Glass, Windows Accent, Minimal Dot), Game Mode, автоскрытие при переключении окон или бездействии и автозапуск с Windows.',
                 features: [
-                    'Прямой Win32 API — 0% загрузки CPU в простое и минимальный расход RAM',
-                    'Аккуратный ripple-эффект при переключении видимости иконок',
-                    'Иконка в системном трее, пауза, сохранение настроек в реестре и автозапуск',
-                    'Портативный одиночный .exe без установки зависимостей'
+                    'Прямой Win32 API (~40 КБ) — 0% загрузки CPU в простое, восстановление при перезапуске Explorer',
+                    'Анимации клика: Apple Liquid Glass, Windows Accent, Minimal Dot + отключение в играх (Game Mode)',
+                    'Автоскрытие при переключении окон и по таймеру бездействия (5 / 10 / 15 / 30 сек)',
+                    'Иконка в системном трее (активный / пауза), сохранение настроек в реестре и автозапуск'
                 ],
-                stack: ['C#', '.NET', 'WIN32 API', 'DESKTOP'],
+                stack: ['C#', 'WIN32 API', '0% CPU', 'GITHUB'],
                 image: '',
-                actionLabel: 'ЗАПРОСИТЬ / СКАЧАТЬ',
-                actionIcon: 'fa-solid fa-download',
-                actionUrl: 'https://t.me/stapblu'
+                actions: [
+                    {
+                        label: 'GITHUB',
+                        modalLabel: 'GITHUB // ИСХОДНИКИ',
+                        icon: 'fa-brands fa-github',
+                        url: 'https://github.com/Plauz0/DesktopIconToggle',
+                        variant: 'github'
+                    },
+                    {
+                        label: 'СКАЧАТЬ',
+                        modalLabel: 'СКАЧАТЬ // RELEASE v1.0.0',
+                        icon: 'fa-solid fa-download',
+                        url: 'https://github.com/Plauz0/DesktopIconToggle/releases/latest',
+                        variant: 'magenta'
+                    }
+                ]
             },
             {
                 id: 9,
@@ -1487,6 +1500,14 @@
                 badge: 'border-indigo-400/40 text-indigo-400 bg-indigo-500/10',
                 glow: 'from-indigo-500/20 via-cyber-dark to-cyber-black',
                 cta: 'bg-indigo-500/15 border-indigo-400/60 text-indigo-300 hover:bg-indigo-500 hover:text-white'
+            },
+            github: {
+                border: 'hover:border-cyber-yellow',
+                text: 'text-gray-200',
+                groupText: 'group-hover:text-cyber-yellow',
+                badge: 'border-gray-600 text-gray-200 bg-gray-800/60',
+                glow: 'from-gray-700/20 via-cyber-dark to-cyber-black',
+                cta: 'bg-cyber-dark border-gray-600 text-gray-200 hover:border-cyber-yellow hover:text-cyber-yellow hover:bg-cyber-yellow/10'
             }
         };
 
@@ -1542,7 +1563,24 @@
                 ).join('');
 
                 let footerHtml = '';
-                if (Array.isArray(p.actions) && p.actions.length > 0) {
+                if (Array.isArray(p.actions) && p.actions.length === 2 && !p.actions.some(act => act.variant === 'discord')) {
+                    const [secAct, mainAct] = p.actions;
+                    const sa = ACCENT_MAP[secAct.variant] || a;
+                    const ma = ACCENT_MAP[mainAct.variant] || a;
+                    footerHtml = `
+                        <div class="px-1 pt-3 border-t border-gray-800/80 flex items-center gap-2 font-mono text-[11px]">
+                            <button type="button" data-project-id="${p.id}" class="project-open-trigger shrink-0 px-3 py-2 bg-cyber-dark border border-gray-700 hover:border-cyber-cyan text-gray-200 hover:text-cyber-cyan transition-all cyber-clip-btn">
+                                <i class="fa-solid fa-file-code mr-1"></i>ДОСЬЕ
+                            </button>
+                            <a href="${secAct.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-center px-3 py-2 border ${sa.cta} transition-all cyber-clip-btn whitespace-nowrap">
+                                <i class="${secAct.icon} mr-1"></i>${escapeHtml(secAct.label)}
+                            </a>
+                            <a href="${mainAct.url}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-2.5 py-2 border ${ma.cta} transition-all cyber-clip-btn whitespace-nowrap">
+                                <i class="${mainAct.icon} mr-1"></i>${escapeHtml(mainAct.label)}
+                            </a>
+                        </div>
+                    `;
+                } else if (Array.isArray(p.actions) && p.actions.length > 0) {
                     const discordAction = p.actions.find(act => act.variant === 'discord');
                     const primaryActions = p.actions.filter(act => act !== discordAction);
                     const discordBtnHtml = discordAction
