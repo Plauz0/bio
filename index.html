@@ -1369,9 +1369,10 @@
                 ],
                 stack: ['PYTHON', 'AES-256-GCM', 'ARGON2ID', 'WIN32'],
                 image: '',
-                actionLabel: 'ЗАПРОСИТЬ / СКАЧАТЬ',
-                actionIcon: 'fa-solid fa-shield-halved',
-                actionUrl: 'https://t.me/stapblu'
+                actionLabel: 'СКАЧАТЬ',
+                actionModalLabel: 'СКАЧАТЬ // RELEASE',
+                actionIcon: 'fa-solid fa-download',
+                actionUrl: 'https://github.com/Plauz0/VaultGuard/releases/tag/v1.0.0'
             },
             {
                 id: 8,
@@ -1677,7 +1678,7 @@
 
             const modalActions = Array.isArray(p.actions) && p.actions.length > 0
                 ? p.actions
-                : [{ label: p.actionLabel, modalLabel: p.actionLabel, icon: p.actionIcon, url: p.actionUrl, variant: p.accent }];
+                : [{ label: p.actionLabel, modalLabel: p.actionModalLabel || p.actionLabel, icon: p.actionIcon, url: p.actionUrl, variant: p.accent }];
 
             document.getElementById('pmActions').innerHTML = modalActions.map(act => {
                 const va = ACCENT_MAP[act.variant] || a;
